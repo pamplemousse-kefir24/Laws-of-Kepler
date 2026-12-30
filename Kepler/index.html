@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kepler's Laws</title>
+  <!-- Open Sans font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- MathJax setup for rendering equations -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <!-- Page styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <section class="intro-screen" aria-labelledby="introTitle">
+    <div class="intro-content">
+      <h1 id="introTitle" data-i18n="introTitle">How do planets stay in orbit?</h1>
+      <p class="intro-date" data-i18n="introDate">In 1609, Johannes Kepler published his first two laws of planetary motion. In 1619, he published his third law.</p>
+      <p class="intro-description" data-i18n="introDescription">The Sun’s gravity pulls planets inward while their forward motion carries them through space. Together, these movements keep planets in orbit!</p>
+      <p class="intro-questions" data-i18n="introQuestions">Why are planet orbits elliptical? Why do planets move faster near the Sun? Why do farther planets take longer to orbit?</p>
+      <a class="intro-button control-btn" href="#explorer" data-i18n="exploreLaws">Explore Kepler’s laws →</a>
+    </div>
+  </section>
+
+  <!-- Shared eccentricity slider stays visible while scrolling -->
+  <div class="slider-bar" id="eccSliderWrap">
+    <label for="eccSlider">
+      <span data-i18n="eccentricity">eccentricity ($e$):</span> <span id="eccValue">0.55</span>
+      <span id="orbitTypeLabel" class="orbit-type">(ellipse)</span>
+    </label>
+    <input type="range" id="eccSlider" min="0" max="1.8" step="0.01" value="0.55">
+  </div>
+
+  <main class="explorable-layout" id="explorer">
+    <!-- left 2/3: stays fixed in place while scrolling up and down -->
+    <div class="left-panel">
+      <div class="top-controls">
+        <div class="action-row">
+          <button id="resetPlanetBtn" class="reset-btn control-btn" type="button">
+            <img src="icons/reset.svg" alt="" aria-hidden="true">
+            <span data-i18n="resetPlanet">Reset planet position</span>
+          </button>
+          <button
+            id="toggleMoveBtn"
+            class="control-btn move-btn"
+            type="button"
+            aria-label="Stop planet movement"
+            data-i18n-aria="stopMovement"
+            title="Stop or move planet"
+            data-i18n-title="toggleMoveTitle"
+          >
+            <img
+              id="moveIcon"
+              src="icons/stop.svg"
+              alt="Stop movement"
+            >
+          </button>
+        </div>
+
+        <!-- speed box (revealed after clicking box 4 of law 1) -->
+        <div class="readout-box" id="speedBox">
+          <div class="readout-row">
+            <span data-i18n="speed">speed:</span>
+            <strong>
+              <span id="speedValue">—</span>
+              <span class="term-wrap dark-term">
+                <span class="term">u/s</span>
+                <span class="term-note dark-note" data-i18n-html="speedNote">Units per second (distance $\div$ time). This shows how far the planet travels along its orbit each second in the simulation.</span>
+              </span>
+            </strong>
+          </div>
+          <div class="speed-bar-track">
+            <div class="speed-bar-fill" id="speedBarFill"></div>
+          </div>
+        </div>
+
+        <!-- acceleration box (revealed with speed box) -->
+        <div class="readout-box" id="accelBox">
+          <div class="readout-row">
+            <span data-i18n="acceleration">acceleration:</span>
+            <strong>
+              <span id="accelValue">—</span>
+              <span class="term-wrap dark-term">
+                <span class="term">u/s²</span>
+                <span class="term-note dark-note" data-i18n-html="accelNote">Units per second squared (change in speed $\div$ time). A positive ($+$) value means the planet is speeding up; a negative ($-$) value means it is slowing down.</span>
+              </span>
+            </strong>
+          </div>
+          <div class="speed-bar-track accel-track">
+            <div class="accel-bar-center"></div>
+            <div class="accel-bar-fill" id="accelBarFill"></div>
+          </div>
+        </div>
+
+        <!-- Sun-to-planet distance box (revealed after clicking box 1 of law 2) -->
+        <div class="readout-box" id="radiusBox">
+          <div class="readout-row">
+            <span data-i18n="radius">distance from the Sun ($r$):</span>
+            <strong id="radiusLengthValue">—</strong>
+          </div>
+        </div>
+
+        <!-- orbital period box (revealed after clicking box 1 of law 3) -->
+        <div class="readout-box" id="periodBox">
+          <div class="readout-row">
+            <span data-i18n="period">orbital period ($T$):</span>
+            <strong id="periodValue">—</strong>
+          </div>
+          <div class="readout-row subtle-row">
+            <span data-i18n="semiMajor">semi-major axis ($a$):</span>
+            <strong id="semiMajorValue">—</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- interactive drop + remove wedge buttons (revealed in law 2 box 3) -->
+      <div class="wedge-controls">
+        <div class="wedge-constant" aria-live="polite">
+          <span data-i18n="constant">area rate ($\Delta A/\Delta t$):</span>
+          <strong id="wedgeConstantValue">—</strong>
+        </div>
+        <button id="dropWedgeBtn" class="reset-btn control-btn drop-wedge-btn" type="button">
+          <img src="icons/drop-wedge.svg" alt="" aria-hidden="true">
+          <span data-i18n="dropWedge">Drop 1-second wedge</span>
+        </button>
+        <button id="removeWedgesBtn" class="reset-btn control-btn remove-wedge-btn" type="button">
+          <img src="icons/remove-wedges.svg" alt="" aria-hidden="true">
+          <span data-i18n="removeWedges">Remove wedges</span>
+        </button>
+      </div>
+
+      <div class="stage" id="stage">
+        <svg id="orbitSvg" class="open-orbit-svg" xmlns="http://www.w3.org/2000/svg">
+          <!-- law 2 dropped wedges + active sweep + imaginary sun-planet radius line -->
+          <path id="droppedWedge1" class="law2-wedge svg-layer" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1.5" />
+          <path id="droppedWedge2" class="law2-wedge svg-layer" fill="rgba(250, 204, 21, 0.25)" stroke="#facc15" stroke-width="1.5" />
+          <path id="activeSweepPath" class="law2-wedge svg-layer" fill="rgba(74, 222, 128, 0.22)" stroke="#4ade80" stroke-width="1.5" />
+          <line id="radiusLine" class="law2-line svg-layer" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5" />
+          <!-- law 3 semi-major axis line -->
+          <line id="semiMajorLine" class="law3-line svg-layer" stroke="#c084fc" stroke-width="2" stroke-dasharray="6 4" />
+          <!-- law 1 open orbit path (parabola / hyperbola) -->
+          <path id="openOrbitPath" class="open-orbit-path svg-layer" fill="none" stroke="#8b949e" stroke-width="2" />
+        </svg>
+
+        <!-- law 1 layers 1-4 -->
+        <img id="ellipseImg" src="images/ellipse.svg" class="item layer1-1" alt="elliptical orbit">
+        <img id="sunImg" src="images/sun.jpeg" class="item layer1-1" alt="sun">
+
+        <img id="foci1Img" src="images/foci1.jpeg" class="item layer1-2" alt="focus 1">
+        <img id="foci2Img" src="images/foci2.jpeg" class="item layer1-2" alt="focus 2">
+        <span id="foci1Label" class="label layer1-2" data-i18n="focus1">Focus 1</span>
+        <span id="foci2Label" class="label layer1-2" data-i18n="focus2">Focus 2</span>
+
+        <span id="emptyLabel" class="label layer1-3" data-i18n="emptyFocus">Empty focus</span>
+
+        <img id="planetImg" src="images/planet.jpeg" class="item layer1-4" alt="planet">
+        <img id="periImg" src="images/perihelion.jpeg" class="item layer1-4" alt="perihelion">
+        <img id="aphImg" src="images/aphelion.jpeg" class="item layer1-4" alt="aphelion">
+        <span id="periLabel" class="label layer1-4 peri-text" data-i18n="perihelion">Perihelion</span>
+        <span id="aphLabel" class="label layer1-4 aph-text" data-i18n="aphelion">Aphelion</span>
+
+        <!-- law 2 area labels -->
+        <span id="areaLabelA" class="label law2-area-label area-label">Area 1</span>
+        <span id="areaLabelB" class="label law2-area-label area-label">Area 2</span>
+
+        <!-- law 3 semi-major axis label -->
+        <span id="semiMajorLabel" class="label law3-label semi-major-text">$a$ (semi-major axis)</span>
+      </div>
+    </div>
+
+    <!-- right 1/3: stacked law 1, law 2, and law 3 sections -->
+    <div class="right-column">
+      <section class="law-block" id="law1">
+        <h1 data-i18n="law1Title">Kepler's first law: planetary orbits</h1>
+
+        <ul class="box-list">
+          <li class="box" data-i18n-html="law1Box1"><span class="term-wrap"><span class="term">Eccentricity</span><span class="term-note">Eccentricity ($e$) is the ratio of the distance between the center and a focus to the semi-major axis: $$e = \frac{c}{a}$$</span></span> ($e$) measures how stretched an ellipse is. Planetary orbits are usually ellipses; a circle is a special ellipse with $e = 0$.</li>
+          <li class="box" data-i18n-html="law1Box2">
+            In the usual model, the Sun is at one of the two
+            <span class="term-wrap">
+              <span class="term">foci</span>
+              <span class="term-note">Foci (singular: focus) are two fixed interior points that define an ellipse; the sum of the distances from any point on the ellipse to both foci is constant.</span>
+            </span>
+            of the planet's orbit. More precisely, the planet and Sun orbit their shared center of mass. Because the Sun is much more massive, that point is very close to the Sun.
+          </li>
+          <li class="box" data-i18n-html="law1Box3">For a non-circular ellipse, the second focus is empty space. At $e = 0$, both foci coincide at the center.</li>
+          <li class="box" data-i18n-html="law1Box4">
+            For a non-circular ellipse ($e > 0$), the Sun is off-center, so a planet’s distance changes, reaching a closest point (
+            <span class="term-wrap">
+              <span class="term">perihelion</span>
+              <span class="term-note">Perihelion is the point in a planet's elliptical orbit where it is closest to the Sun ($r = a(1 - e)$).</span>
+            </span>
+            ) and a farthest point (
+            <span class="term-wrap">
+              <span class="term">aphelion</span>
+              <span class="term-note">Aphelion is the point in a planet's elliptical orbit where it is farthest from the Sun ($r = a(1 + e)$).</span>
+            </span>
+            ). At $e = 0$, the orbit is a circle, the Sun is centered, and the distance stays constant.
+          </li>
+          <li class="box" data-i18n-html="law1Box5">For an ellipse, higher eccentricity means a more stretched shape. Values range from $0$ (a circle) to values approaching $1$ (a very thin ellipse).</li>
+          <li class="box" data-i18n-html="law1Box6">
+            Different values of $e$ give different paths:<br>
+            - $e = 0$: A perfect circle.<br>
+            - $0 &lt; e &lt; 1$: An ellipse (closed orbit); higher values mean a more elongated oval.<br>
+            - $e = 1$: A parabolic escape path (not a closed planet orbit).<br>
+            - $e &gt; 1$: A hyperbolic escape path (passes once and leaves).
+          </li>
+        </ul>
+      </section>
+
+      <section class="law-block" id="law2">
+        <h1 data-i18n="law2Title">Kepler's second law: equal areas in equal times</h1>
+
+        <ul class="box-list">
+          <li class="box" data-i18n-html="law2Box1">An imaginary line from the Sun to a planet sweeps out equal areas in equal times ($\frac{\Delta A}{\Delta t} = \text{constant}$).</li>
+          <li class="box" data-i18n-html="law2Box2">
+            A planet moves fastest near
+            <span class="term-wrap">
+              <span class="term">perihelion</span>
+              <span class="term-note">Perihelion is the point in a planet's elliptical orbit where it is closest to the Sun.</span>
+            </span>
+            and slowest near
+            <span class="term-wrap">
+              <span class="term">aphelion</span>
+              <span class="term-note">Aphelion is the point in a planet's elliptical orbit where it is farthest from the Sun.</span>
+            </span>
+            .
+          </li>
+          <li class="box" data-i18n-html="law2Box3">Equal time intervals ($\Delta t$) make wider, shorter wedges near the Sun and narrower, longer wedges farther out. Click <strong>Drop 1-second wedge</strong> to compare two sweeps!</li>
+          <li class="box" data-i18n-html="law2Box4">
+            This speed change comes from conservation of
+            <span class="term-wrap">
+              <span class="term">angular momentum</span>
+              <span class="term-note">Angular momentum is given by: $$L = mvr$$ Without an external torque, $L$ stays constant, so a planet speeds up as its distance $r$ decreases.</span>
+            </span>
+            along the orbit.
+          </li>
+        </ul>
+      </section>
+
+      <section class="law-block" id="law3">
+        <h1 data-i18n="law3Title">Kepler's third law: orbital periods</h1>
+
+        <ul class="box-list">
+          <li class="box" data-i18n-html="law3Box1">
+            The square of a planet's
+            <span class="term-wrap">
+              <span class="term">orbital period</span>
+              <span class="term-note">Orbital period ($T$) is the time it takes a planet to complete one full trip around the Sun (for Earth, $T = 1\text{ year}$).</span>
+            </span>
+            ($T^2$) is proportional to the cube of its
+            <span class="term-wrap">
+              <span class="term">semi-major axis</span>
+              <span class="term-note">Semi-major axis ($a$) is half the longest diameter of an ellipse.</span>
+            </span>
+            ($a^3$): $$T^2 \propto a^3$$
+          </li>
+          <li class="box" data-i18n-html="law3Box2">
+            For planets orbiting the Sun, when time is measured in Earth years and distance in
+            <span class="term-wrap">
+              <span class="term">astronomical units</span>
+              <span class="term-note">One astronomical unit ($1\text{ AU}$) is the average distance from Earth to the Sun (about $1.5 \times 10^8\text{ km}$).</span>
+            </span>
+            ($\text{AU}$), the formula simplifies to: $$T^2 = a^3$$
+          </li>
+          <li class="box" data-i18n-html="law3Box3">
+            Planets farther from the Sun take much longer to complete an orbit, both because they have a longer path (approximately $2\pi a$ for a near-circular orbit) and because weaker gravity makes them move more slowly.
+          </li>
+          <li class="box" data-i18n-html="law3Box4">
+            Open paths (parabola and hyperbola, $e \ge 1$) do not have a repeating orbital period because the object passes the Sun once and escapes.
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Keep each part of the simulation in its own script -->
+  <script src="language.js"></script>
+  <script src="shared.js"></script>
+  <script src="law1.js"></script>
+  <script src="law2.js"></script>
+  <script src="law3.js"></script>
+</body>
+</html>
