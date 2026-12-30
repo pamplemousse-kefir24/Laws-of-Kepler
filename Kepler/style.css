@@ -1,0 +1,552 @@
+/* Reset the browser's default spacing. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Use the same readable font across the page. */
+body {
+  font-family: "Open Sans", Arial, sans-serif;
+  background-color: #f4f4f6;
+}
+
+/* Main two-thirds-left, one-third-right layout. */
+.explorable-layout {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+}
+
+/* Keep the orbit area pinned while the explanations scroll. */
+.left-panel {
+  flex: 0 0 66.666%;
+  min-width: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background-color: #0d1117;
+  color: #f0f6fc;
+  overflow: hidden;
+}
+
+/* Stack the controls in the top-right corner. */
+.top-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 15;
+  width: 226px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.wedge-controls {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 184px;
+}
+
+/* Reset and wedge buttons. */
+.reset-btn {
+  width: auto;
+  flex: 1;
+  background-color: #161b22;
+  color: #f0f6fc;
+  border: 1px solid #30363d;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-family: "Open Sans", Arial, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+
+.control-btn {
+  min-height: 36px;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.control-btn img {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 12px;
+  background: transparent;
+  object-fit: contain;
+  transition: transform 0.18s ease;
+}
+
+.control-btn:not(.move-btn) img {
+  filter: invert(1);
+}
+
+.control-btn:hover {
+  transform: translateY(-2px);
+  background-color: #21262d;
+  border-color: #8b949e;
+}
+
+.control-btn:hover img {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.control-btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.08s;
+}
+
+.reset-btn:hover {
+  background-color: #21262d;
+  border-color: #8b949e;
+}
+
+/* stop/start control uses the same compact rectangular treatment */
+.move-btn {
+  flex: 0 0 auto;
+  width: 36px;
+  min-width: 36px;
+  border-color: #30363d;
+  justify-content: center;
+  padding: 0;
+}
+
+.move-btn img {
+  background: transparent;
+}
+
+.drop-wedge-btn,
+.remove-wedge-btn {
+  display: none;
+}
+
+.drop-wedge-btn {
+  border-color: #30363d;
+  color: #e0f2fe;
+  position: relative;
+  overflow: hidden;
+  --sweep-progress: 0%;
+}
+
+.drop-wedge-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--sweep-progress);
+  background: linear-gradient(90deg, #38bdf8, #4ade80);
+  opacity: 0;
+  transition: width 0.08s linear, opacity 0.2s ease;
+}
+
+.drop-wedge-btn.progress-active::before {
+  opacity: 0.45;
+}
+
+.drop-wedge-btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+.drop-wedge-btn.active {
+  display: flex;
+}
+
+.drop-wedge-btn.sweeping {
+  cursor: progress;
+}
+
+.drop-wedge-btn:hover {
+  background-color: #21262d;
+  border-color: #8b949e;
+}
+
+.drop-wedge-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.remove-wedge-btn {
+  border-color: #30363d;
+  color: #fee2e2;
+}
+
+.remove-wedge-btn.active {
+  display: flex;
+}
+
+.remove-wedge-btn:hover {
+  background-color: #21262d;
+  border-color: #8b949e;
+}
+
+.wedge-constant {
+  padding: 8px 12px;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  background: #161b22;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px) scale(0.96);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.wedge-constant strong {
+  color: #f0f6fc;
+}
+
+.wedge-constant.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
+}
+
+/* Readouts stay hidden until the related explanation is revealed. */
+.readout-box {
+  width: 100%;
+  background-color: #161b22;
+  color: #f0f6fc;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.readout-box.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.readout-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.readout-row strong {
+  text-align: right;
+}
+
+.subtle-row {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+.speed-bar-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  background-color: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.speed-bar-fill {
+  height: 100%;
+  width: 0%;
+  background-color: #38bdf8;
+  transition: width 0.08s linear;
+}
+
+/* acceleration bar starts from center: left = slowing, right = speeding up */
+.accel-bar-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: #484f58;
+  z-index: 2;
+}
+
+.accel-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 0%;
+  background-color: #4ade80;
+  transition: left 0.08s linear, width 0.08s linear, background-color 0.1s linear;
+}
+
+/* stage fills the left panel so js can place stuff by px */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* full-size svg layer for area wedges / open paths / semi-major axis */
+.open-orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.open-orbit-svg.active {
+  opacity: 1;
+}
+
+/* individual svg shapes fade in when activated */
+.svg-layer {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.svg-layer.active {
+  opacity: 1;
+}
+
+/* every svg + label is positioned from its center */
+.item,
+.label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+#ellipseImg {
+  z-index: 2;
+}
+
+#sunImg,
+#foci1Img,
+#foci2Img,
+#planetImg,
+#periImg,
+#aphImg {
+  z-index: 5;
+}
+
+.item.active,
+.label.active {
+  opacity: 1;
+}
+
+/* icon sizes */
+#sunImg { width: 60px; height: 60px; }
+#foci1Img, #foci2Img { width: 24px; height: 24px; }
+#planetImg { width: 28px; height: 28px; }
+#periImg, #aphImg { width: 22px; height: 22px; }
+
+#sunImg,
+#foci1Img,
+#foci2Img,
+#planetImg,
+#periImg,
+#aphImg {
+  mix-blend-mode: screen;
+}
+
+/* text labels */
+.label {
+  font-size: 0.85rem;
+  color: #e6edf3;
+  white-space: nowrap;
+}
+
+.peri-text { color: #4ade80; }
+.aph-text { color: #f87171; }
+.semi-major-text { color: #d8b4fe; font-weight: 600; }
+
+/* labels sitting inside the two shaded area triangles */
+.area-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #f0f6fc;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  text-align: center;
+}
+
+/* fixed slider bar stays visible while scrolling */
+.slider-bar {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  left: 33.33%;
+  transform: translateX(-50%);
+  z-index: 30;
+  background-color: #161b22;
+  color: #f0f6fc;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 10px 16px;
+  gap: 12px;
+  align-items: center;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.slider-bar.active {
+  display: flex;
+}
+
+.orbit-type {
+  color: #8b949e;
+  font-size: 0.82rem;
+  margin-left: 4px;
+}
+
+/* right side (1/3 column) holding law 1, law 2, and law 3 */
+.right-column {
+  flex: 0 0 33.334%;
+  min-width: 0;
+  position: relative;
+  z-index: 10;
+  background-color: #f4f4f6;
+  border-left: 1px solid #ddd;
+}
+
+.law-block {
+  min-height: 100vh;
+  padding: 32px 24px 80px;
+}
+
+.law-block + .law-block {
+  border-top: 2px solid #dcdce2;
+}
+
+.law-block h1 {
+  font-size: 1.5rem;
+  margin-bottom: 18px;
+  line-height: 1.3;
+  color: #111111;
+}
+
+/* stack boxes with a small gap */
+.box-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Explanation boxes grow naturally when their text gets longer. */
+.box {
+  background-color: #ffffff;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: transparent;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  z-index: 12;
+}
+
+/* keep mathjax hidden inside unrevealed boxes too */
+.box mjx-container {
+  visibility: hidden;
+}
+
+.box.revealed {
+  color: #111111;
+  background-color: #fafafa;
+  border-color: #888;
+}
+
+.box.revealed mjx-container {
+  visibility: visible;
+}
+
+/* wrapper so popup sits right below the word */
+.term-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+/* dotted underline + red hover on key orbit terms */
+.term {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.box.revealed .term:hover,
+.dark-term .term:hover {
+  color: #dc2626;
+  cursor: pointer;
+}
+
+/* small note box that pops up below the clicked word */
+.term-note {
+  display: none;
+  position: fixed;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 240px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  background-color: #ffffff;
+  color: #111111;
+  border: 1px solid #888;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  z-index: 10000;
+  cursor: default;
+  font-weight: 400;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* dark popup aligned to the right edge so it stays inside the orbit panel */
+.dark-note {
+  left: auto;
+  right: auto;
+  width: 220px;
+  background-color: #161b22;
+  color: #f0f6fc;
+  border-color: #30363d;
+}
+
+.term-note.open {
+  display: block;
+}
